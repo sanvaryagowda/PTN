@@ -1,1 +1,109 @@
-document.addEventListener("DOMContentLoaded",()=>{const loader=document.getElementById("loader"),header=document.getElementById("header"),btn=document.getElementById("menuBtn"),menu=document.getElementById("mobileMenu");window.addEventListener("load",()=>setTimeout(()=>loader.classList.add("hide"),400));const headerState=()=>header.classList.toggle("scrolled",scrollY>25);headerState();addEventListener("scroll",headerState,{passive:true});const close=()=>{menu.classList.remove("open");btn.setAttribute("aria-expanded","false");document.body.style.overflow=""};btn.addEventListener("click",()=>{const open=!menu.classList.contains("open");menu.classList.toggle("open",open);btn.setAttribute("aria-expanded",open);document.body.style.overflow=open?"hidden":""});menu.querySelectorAll("a").forEach(a=>a.addEventListener("click",close));document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener("click",e=>{const t=document.querySelector(a.getAttribute("href"));if(!t)return;e.preventDefault();window.scrollTo({top:t.getBoundingClientRect().top+scrollY-(header.offsetHeight+14),behavior:"smooth"});close()}));const items=document.querySelectorAll(".reveal");if("IntersectionObserver"in window){const ob=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add("show");ob.unobserve(x.target)}}),{threshold:.12,rootMargin:"0px 0px -40px"});items.forEach(x=>ob.observe(x))}else items.forEach(x=>x.classList.add("show"));document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});document.getElementById("year").textContent=new Date().getFullYear();document.querySelectorAll(".social a[href='#']").forEach(a=>a.addEventListener("click",e=>e.preventDefault()))});
+document.addEventListener("DOMContentLoaded", () => {
+
+    // 1. LOADER
+    const loader = document.getElementById("loader");
+
+    function hideLoader() {
+        if (loader) {
+            loader.classList.add("hidden");
+        }
+    }
+
+    // Hide loader after page resources finish loading
+    window.addEventListener("load", () => {
+        setTimeout(hideLoader, 500);
+    });
+
+    // Safety fallback: never leave the loader stuck
+    setTimeout(hideLoader, 3000);
+
+
+    // 2. CURRENT YEAR
+    const year = document.getElementById("year");
+
+    if (year) {
+        year.textContent = new Date().getFullYear();
+    }
+
+
+    // 3. HEADER SCROLL EFFECT
+    const header = document.getElementById("header");
+
+    function handleScroll() {
+        if (header) {
+            header.classList.toggle("scrolled", window.scrollY > 40);
+        }
+    }
+
+    window.addEventListener("scroll", handleScroll);
+    handleScroll();
+
+
+    // 4. MOBILE MENU
+    const menuBtn = document.getElementById("menuBtn");
+    const mobileMenu = document.getElementById("mobileMenu");
+
+    if (menuBtn && mobileMenu) {
+
+        menuBtn.addEventListener("click", () => {
+            const isOpen = mobileMenu.classList.toggle("active");
+
+            menuBtn.setAttribute("aria-expanded", isOpen);
+            menuBtn.setAttribute(
+                "aria-label",
+                isOpen ? "Close menu" : "Open menu"
+            );
+        });
+
+        // Close menu after clicking a link
+        mobileMenu.querySelectorAll("a").forEach(link => {
+            link.addEventListener("click", () => {
+                mobileMenu.classList.remove("active");
+                menuBtn.setAttribute("aria-expanded", "false");
+                menuBtn.setAttribute("aria-label", "Open menu");
+            });
+        });
+
+        // Close menu when clicking outside
+        document.addEventListener("click", (event) => {
+            if (
+                !menuBtn.contains(event.target) &&
+                !mobileMenu.contains(event.target)
+            ) {
+                mobileMenu.classList.remove("active");
+                menuBtn.setAttribute("aria-expanded", "false");
+                menuBtn.setAttribute("aria-label", "Open menu");
+            }
+        });
+    }
+
+
+    // 5. SCROLL REVEAL ANIMATION
+    const revealElements = document.querySelectorAll(".reveal");
+
+    if ("IntersectionObserver" in window) {
+
+        const observer = new IntersectionObserver((entries, obs) => {
+
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add("active");
+                    obs.unobserve(entry.target);
+                }
+            });
+
+        }, {
+            threshold: 0.12
+        });
+
+        revealElements.forEach(element => {
+            observer.observe(element);
+        });
+
+    } else {
+        revealElements.forEach(element => {
+            element.classList.add("active");
+        });
+    }
+
+});
