@@ -1245,3 +1245,32 @@ window.addEventListener("load", () => {
     }, 2000);
 
 })();
+
+/* HOMEPAGE SKELETON LOADER */
+
+(() => {
+    const skeleton = document.getElementById("pageSkeleton");
+
+    if (!skeleton) return;
+
+    let isHidden = false;
+
+    function hideSkeleton() {
+        if (isHidden) return;
+
+        isHidden = true;
+        skeleton.classList.add("hide");
+
+        setTimeout(() => {
+            skeleton.remove();
+        }, 700);
+    }
+
+    // Reveal the real homepage when resources finish loading
+    window.addEventListener("load", () => {
+        setTimeout(hideSkeleton, 400);
+    }, { once: true });
+
+    // Safety fallback if a resource takes too long
+    setTimeout(hideSkeleton, 8000);
+})();
